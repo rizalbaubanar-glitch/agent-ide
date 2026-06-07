@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent IDE — Development Environment for AI Agents</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0a0a;
+            --surface: #111;
+            --border: #222;
+            --text: #e0e0e0;
+            --text-dim: #888;
+            --accent: #8b5cf6;
+            --accent2: #06b6d4;
+            --gradient: linear-gradient(135deg, #8b5cf6, #06b6d4);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 2rem;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.1), transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-icon {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero .subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            color: var(--text-dim);
+            max-width: 700px;
+            margin-bottom: 3rem;
+        }
+
+        .badges {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+        }
+
+        /* Features */
+        .features {
+            padding: 8rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 4rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        /* Code Example */
+        .code-section {
+            padding: 8rem 0;
+            background: var(--surface);
+        }
+
+        .code-block {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .code-block pre {
+            color: var(--text-dim);
+        }
+
+        .code-block .comment { color: #6a9955; }
+        .code-block .command { color: var(--accent); }
+        .code-block .flag { color: var(--accent2); }
+        .code-block .value { color: #ce9178; }
+
+        /* Workflow */
+        .workflow {
+            padding: 8rem 0;
+        }
+
+        .workflow-steps {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .workflow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .step-icon {
+            font-size: 2.5rem;
+        }
+
+        .step-number {
+            font-size: 0.8rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .step-title {
+            font-weight: 600;
+        }
+
+        .step-desc {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        /* Install */
+        .install {
+            padding: 8rem 0;
+            text-align: center;
+            background: var(--surface);
+        }
+
+        .install-block {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 1.1rem;
+            display: inline-block;
+            margin-top: 2rem;
+            color: var(--accent);
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem 0;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        footer p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 1rem; }
+            .hero { min-height: auto; padding: 6rem 1rem; }
+            .features, .code-section, .workflow, .install { padding: 4rem 0; }
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="container">
+            <div class="hero-icon">🛠️</div>
+            <h1>Agent IDE</h1>
+            <p class="subtitle">
+                Development environment khusus untuk build, test, debug, dan deploy AI agents.
+            </p>
+            <div class="badges">
+                <span class="badge">Python 3.10+</span>
+                <span class="badge">MIT License</span>
+                <span class="badge">Visual Builder</span>
+                <span class="badge">One-Click Deploy</span>
+            </div>
+            <div class="cta-group">
+                <a href="https://github.com/rizalbaubanar-glitch/agent-ide" class="btn btn-primary">
+                    ⭐ GitHub
+                </a>
+                <a href="#quickstart" class="btn btn-secondary">
+                    🚀 Quick Start
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Features</h2>
+            <p class="section-subtitle">Everything you need to build production-ready AI agents</p>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Visual Agent Builder</h3>
+                    <p>Drag & drop agent designer dengan live preview. Configure tools, prompts, dan behavior secara visual.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Debugging Tools</h3>
+                    <p>Step-through execution, token tracker, memory inspector. Debug agent behavior secara real-time.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧪</div>
+                    <h3>Testing Framework</h3>
+                    <p>Unit tests, benchmarks, A/B testing untuk prompts. Ensure agent quality sebelum deploy.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>One-Click Deploy</h3>
+                    <p>Generate Dockerfile, docker-compose, Kubernetes manifests. Deploy ke mana saja.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>Template Library</h3>
+                    <p>Starter templates untuk chatbot, researcher, coder agents. Mulai dalam hitungan detik.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Collaboration</h3>
+                    <p>Team workspace, version control, review workflow. Build agents bersama tim.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="workflow">
+        <div class="container">
+            <h2 class="section-title">Workflow</h2>
+            <p class="section-subtitle">From idea to production in 4 steps</p>
+            <div class="workflow-steps">
+                <div class="workflow-step">
+                    <div class="step-icon">🎨</div>
+                    <div class="step-number">Step 1</div>
+                    <div class="step-title">Create</div>
+                    <div class="step-desc">Pilih template atau build from scratch</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-icon">🔧</div>
+                    <div class="step-number">Step 2</div>
+                    <div class="step-title">Develop</div>
+                    <div class="step-desc">Edit prompts, tools, behavior</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-icon">🧪</div>
+                    <div class="step-number">Step 3</div>
+                    <div class="step-title">Test</div>
+                    <div class="step-desc">Benchmark, debug, optimize</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-icon">🚀</div>
+                    <div class="step-number">Step 4</div>
+                    <div class="step-title">Deploy</div>
+                    <div class="step-desc">Docker, K8s, atau serverless</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="code-section" id="quickstart">
+        <div class="container">
+            <h2 class="section-title">Quick Start</h2>
+            <p class="section-subtitle">Get started in seconds</p>
+            <div class="code-block">
+                <pre>
+<span class="comment"># Install</span>
+<span class="command">pip install</span> <span class="value">agent-ide</span>
+
+<span class="comment"># Create new agent</span>
+<span class="command">agent-ide create</span> <span class="value">my-agent</span> <span class="flag">--template</span> chatbot
+
+<span class="comment"># Run in development mode</span>
+<span class="command">agent-ide dev</span> <span class="value">my-agent</span>
+
+<span class="comment"># Test agent</span>
+<span class="command">agent-ide test</span> <span class="value">my-agent</span> <span class="flag">--benchmark</span>
+
+<span class="comment"># Deploy</span>
+<span class="command">agent-ide deploy</span> <span class="value">my-agent</span> <span class="flag">--target</span> docker
+                </pre>
+            </div>
+        </div>
+    </section>
+
+    <section class="install">
+        <div class="container">
+            <h2 class="section-title">Install Now</h2>
+            <p class="section-subtitle">Start building AI agents today</p>
+            <div class="install-block">
+                pip install agent-ide
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>
+                Agent IDE &copy; 2024 &mdash;
+                <a href="https://github.com/rizalbaubanar-glitch/agent-ide">GitHub</a> &mdash;
+                MIT License
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
